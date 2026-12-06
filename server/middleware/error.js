@@ -1,0 +1,19 @@
+export function notFound(req, res) {
+  res.status(404).json({ message: 'Route not found' });
+}
+
+// eslint-disable-next-line no-unused-vars
+export function errorHandler(err, req, res, next) {
+  if (err.name === 'ValidationError') {
+    const message = Object.values(err.errors).map((e) => e.message).join(' ');
+    return res.status(400).json({ message });
+  }
+  if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid value or id' });
+  if (err.name === 'MulterError') {
+    const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image is larger than 5 MB' : err.message;
+    return res.status(400).json({ message });
+  }
+  if (err.status) return res.status(err.status).json({ message: err.message });
+  console.error(err);
+  res.status(500).json({ message: 'Something went wrong on the server' });
+}
